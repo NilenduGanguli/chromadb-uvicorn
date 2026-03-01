@@ -1,21 +1,11 @@
 import os
 
 import uvicorn
-from chromadb.config import Settings
-from chromadb.server.fastapi import FastAPI as ChromaFastAPI
 
-# Configure ChromaDB via environment variables
-settings = Settings(
-    chroma_api_impl="chromadb.api.segment.SegmentAPI",
-    is_persistent=os.getenv("IS_PERSISTENT", "1").lower() in ("1", "true"),
-    persist_directory=os.getenv("PERSIST_DIRECTORY", "/chroma/chroma"),
-    allow_reset=os.getenv("ALLOW_RESET", "false").lower() in ("1", "true"),
-    anonymized_telemetry=False,
-)
-
-# Build the ASGI app from ChromaDB's FastAPI server
-_chroma_server = ChromaFastAPI(settings)
-app = _chroma_server.app()
+# chromadb.app builds the ASGI app using chromadb.config.Settings(), which is a
+# pydantic BaseSettings class that reads all fields from environment variables
+# (IS_PERSISTENT, PERSIST_DIRECTORY, ALLOW_RESET, etc.) automatically.
+from chromadb.app import app  # noqa: F401 – re-exported for uvicorn
 
 if __name__ == "__main__":
     host = os.getenv("CHROMA_HOST", "0.0.0.0")
